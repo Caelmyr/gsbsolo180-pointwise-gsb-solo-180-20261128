@@ -32,7 +32,7 @@ class Operation:
 
 TOOLS = OrderedDict([
     ("travel-ledger", Operation("Travel witness ledger", "Hand slide", 3, 3, "line", travel_witness.travel_ledger,
-                                 {"witness_floor":.43}, "selection", "native steps")),
+                                 {"witness_floor":.43,"backlash":0,"purpose":"align"}, "selection", "native steps")),
     ("travel-repeat", Operation("Slide repeat proof", "Hand slide", 2, 2, "none", travel_witness.repeat_motion,
                                  {"probe_step":1}, "selection", "native steps")),
     ("slide-section", Operation("Native slide section", "Hand slide", 1, 1, "line", travel_witness.slide_section,

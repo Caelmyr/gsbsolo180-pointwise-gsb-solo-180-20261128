@@ -9,7 +9,7 @@ const labels = {
   min_change:"Minimum crossing contrast", shift_x:"Horizontal shift (px)", shift_y:"Vertical shift (px)",
   second_shift_x:"Second photo horizontal shift (px)", second_shift_y:"Second photo vertical shift (px)",
   overlap_difference:"Overlap light difference", dark_limit:"Maximum groove light",
-  witness_floor:"Minimum witness light", probe_step:"Actual signed jog", minimum_change:"Rail light difference", strip_px:"Strip width", rail_light_floor:"Rail light minimum", chip_limit:"Dark chip limit",
+  witness_floor:"Minimum witness light", probe_step:"Actual signed jog", backlash:"Total screw backlash (steps)", purpose:"Trip purpose", minimum_change:"Rail light difference", strip_px:"Strip width", rail_light_floor:"Rail light minimum", chip_limit:"Dark chip limit",
   gap_ceiling:"Dark gap light threshold",
   cell_px:"Section cell size (px)", rim_px:"Optical border width (px)", minimum_light:"Minimum original light",
   descriptor:"Image cue", radius:"Sampling radius (px)", gain_limit:"Maximum channel gain",
@@ -262,7 +262,7 @@ async function listSpots() {
 }
 function configureField(key, initial) {
   const label = make("label", itemLabel(key), "field");
-  const options = {descriptor:["blue_trace","copper_tone","shade"], model:["translation","rigid","affine"], palette:Object.keys(palettes)};
+  const options = {descriptor:["blue_trace","copper_tone","shade"], model:["translation","rigid","affine"], palette:Object.keys(palettes), purpose:["align","forward"]};
   const entry = options[key] ? make("select") : make("input");
   if (options[key]) entry.append(...options[key].map(value => option(value,value)));
   if (typeof initial === "number") {
@@ -285,8 +285,8 @@ function updateFields() {
     none:"Click a pixel for a RGB reading.",
   };
   element("drawing-instructions").textContent = {
-    "travel-ledger":"Mark a local pointer rectangle and choose three time-ordered photos. Enter the actual signed hand moves.",
-    "travel-repeat":"Choose the actual saved travel and the independent after-probe photo.",
+    "travel-ledger":"Mark a local pointer rectangle and choose three time-ordered photos. Enter the two actual signed hand moves, the screw backlash and the trip purpose.",
+    "travel-repeat":"Choose the saved travel ledger, the before-probe photo and the later after-probe photo, then enter the actual probe jog.",
     "slide-section":"Mark the limits of one original slide witness row.",
     "rail-ledger":"Mark the two corners of an original rail finish patch.",
     "rail-repeat":"Choose a saved rail finish patch or mark another fixed area.",
@@ -299,7 +299,7 @@ function updateFields() {
     classify:{training:[{land:"blue_trace",points:[[36,58],[52,58],[52,74],[36,74]]},
                         {land:"copper_tone",points:[[253,58],[272,58],[272,74],[253,74]]}]},
     scale:{references:[{points:[[30,278],[62,278]],length_mm:.64}]},
-    "travel-ledger":{points:[[133,125],[322,163]],row:144,jogs:[-2,3]},
+    "travel-ledger":{points:[[133,125],[322,163]],row:144,jogs:[-2,3],backlash:2,purpose:"forward"},
     "travel-repeat":{probe_step:1},
     "slide-section":{points:[[133,144],[322,144]],row:144},
     "rail-ledger":{points:[[286,67],[398,97]]},
@@ -352,7 +352,7 @@ function configureControlPatches(example) {
 
 const savedInput = {
   "travel-repeat": {source:"travel-ledger", parameter:"travel_finding", label:"Saved travel witness",
-    readout:guide => guide.bounds_xyxy.join(", ")},
+    readout:guide => guide.bounds_xyxy.join(", ") + (guide.purpose ? " · " + guide.purpose : "")},
   "rail-repeat": {source:"rail-ledger", parameter:"rail_finding", label:"Saved rail finish",
     readout:guide => guide.bounds_xyxy.join(", ")},
 };
