@@ -1,0 +1,307 @@
+{
+  "workspace_id": "b0f65d7ba6164c11a312d93351d4b8ba",
+  "ledger_result_id": "1a68ad40891e4695b3eeff296e823e9f",
+  "repeat_result_id": "747ff776cfd94578918d6dd5a0c9d2a2",
+  "stored_light_floor": 0.48,
+  "paired_min_change": 0.09,
+  "original_face": {
+    "shallow_pressable_cells": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        4
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        4,
+        6
+      ],
+      [
+        4,
+        7
+      ],
+      [
+        5,
+        4
+      ],
+      [
+        6,
+        2
+      ]
+    ],
+    "shallow_count": 14,
+    "sealed_deep_count": 50,
+    "leaf_cells": [
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        4,
+        7
+      ],
+      [
+        5,
+        4
+      ]
+    ]
+  },
+  "press_sequence_cells": [
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      1,
+      4
+    ],
+    [
+      2,
+      4
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      4,
+      4
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      4,
+      6
+    ],
+    [
+      4,
+      7
+    ]
+  ],
+  "press_sequence_length": 10,
+  "oil_ports": {
+    "entry": [
+      1,
+      1
+    ],
+    "exit": [
+      4,
+      7
+    ],
+    "oil_a": [
+      4,
+      4
+    ],
+    "oil_b": [
+      2,
+      6
+    ]
+  },
+  "handed_over_oil_port": {
+    "id": "oil_a",
+    "cell": [
+      4,
+      4
+    ],
+    "on_stroke": true
+  },
+  "abandoned_oil_port": {
+    "id": "oil_b",
+    "cell": [
+      2,
+      6
+    ],
+    "reason": "Dead-end leaf off the only E->X artery; entering it forces backtracking through (2,5)->(2,4), re-pressing cells, which is forbidden. A single non-repeating shared-edge E->X stroke cannot include a third leaf.",
+    "graph_degree": 1,
+    "is_leaf": true,
+    "on_chosen_stroke": false
+  },
+  "geometry_checks": {
+    "shared_edge_steps_only": true,
+    "no_cell_repressed": true,
+    "starts_at_entry_ends_at_exit": true,
+    "uses_only_pressable_shallow_cells": true,
+    "within_24_cells": true
+  },
+  "full_pressure_missed_cells": [],
+  "extra_new_dark_cells_not_on_stroke": [
+    [
+      6,
+      2
+    ]
+  ],
+  "new_dark_cells": [
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      1,
+      4
+    ],
+    [
+      2,
+      4
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      4,
+      4
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      4,
+      6
+    ],
+    [
+      4,
+      7
+    ],
+    [
+      6,
+      2
+    ]
+  ],
+  "new_dark_component_count": 2,
+  "stroke_component_cells": [
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      1,
+      4
+    ],
+    [
+      2,
+      4
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      4,
+      4
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      4,
+      6
+    ],
+    [
+      4,
+      7
+    ]
+  ],
+  "cross_talk_into_abandoned_port_b": false,
+  "standalone_droplet_components": [
+    [
+      [
+        6,
+        2
+      ]
+    ]
+  ],
+  "standalone_droplet_disconnected_and_retained": true,
+  "pixel_change_stats": {
+    "paired_sites": 36864,
+    "original_coverage": 1.0,
+    "brightened": 0,
+    "darkened": 6336,
+    "mean_signed_delta": -0.0833455
+  },
+  "repeat_stats": {
+    "expected_sites": 36864,
+    "observed_sites": 36864,
+    "original_coverage": 1.0,
+    "native_bright_pixels": 1728,
+    "median_reflected_light": 0.0116122,
+    "central_eighty_percent_span": 0.0060297
+  },
+  "decision": "verify",
+  "decision_basis": "All stroke cells really pressed (no missed press), new-mark component reaches oil port A and never connects to abandoned port B, and the only other colouration is a disconnected standalone droplet.",
+  "review": {
+    "id": "4149ced04619475c8e231314c494ad9e",
+    "result_id": "747ff776cfd94578918d6dd5a0c9d2a2",
+    "previous": null,
+    "status": "verified",
+    "reviewer": "rail-audit",
+    "note": "One-press E->X, 10 self-avoiding edge-adjacent cells; oil port A (4,4) handed over; B (2,6) unreachable dead end. Full press, no cross-talk; isolated droplet (6,2) retained. Verified.",
+    "recorded_at": "2026-11-28T17:32:33+00:00",
+    "revision": 1
+  }
+}
