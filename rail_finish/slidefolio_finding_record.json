@@ -1,0 +1,38 @@
+{
+  "builder_script": "/workspace/rail_finish/build_rail_order.py",
+  "capture_id": "986dc8f0d7b74616bba4c9597fe03925",
+  "chosen_line_um": [
+    4,
+    4.5,
+    5,
+    5.5,
+    6
+  ],
+  "data_root": "/workspace/data",
+  "end_teeth": [
+    16,
+    24
+  ],
+  "exchange_zip": "/workspace/rail_finish/slidefolio-R180-2-exchange.zip",
+  "fingerprint": "dd4253cd3a2a020e18772071f8ed69b76b908b37c4697c1488bb5cd806325ad4",
+  "operation": "rail-ledger",
+  "order_id": "R180-2-G1",
+  "order_sheet_png": "/workspace/rail_finish/rail_R180_2_order_sheet.png",
+  "original_png": "/workspace/rail_finish/rail_R180_2_original_100x80.png",
+  "readback_json": "/workspace/rail_finish/rail_R180_2_readback.json",
+  "result_id": "4f80821559cb4f57a365985ba15160f4",
+  "saved_at": "2026-12-01T19:49:32+00:00",
+  "server_base": "http://127.0.0.1:8255",
+  "server_start": "cd /workspace && SLIDEFOLIO_DATA=/workspace/data python3 -m slidefolio.web",
+  "store_db": "/workspace/data/survey.sqlite3",
+  "task_id": "gsb_solo_180_2",
+  "verification": {
+    "exchange_verify": true,
+    "reproduce_match": true,
+    "review_eligible": true,
+    "store_crosscheck": "passed (fingerprint, pixel-identical capture, line re-validation)"
+  },
+  "work_order_json": "/workspace/rail_finish/rail_R180_2_order.json",
+  "work_order_markdown": "/workspace/rail_finish/R180-2-返磨工单说明.md",
+  "workspace_id": "3efd3d5d7bdd43ba818e2ce7c64c5c33"
+}

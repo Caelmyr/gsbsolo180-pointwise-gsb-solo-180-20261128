@@ -1,0 +1,567 @@
+{
+  "alternatives_considered": [
+    {
+      "end_heights_um": [
+        6.0,
+        8.0
+      ],
+      "end_teeth": [
+        24,
+        32
+      ],
+      "line_um": [
+        6,
+        6.5,
+        7,
+        7.5,
+        8
+      ],
+      "note": "Datum-first line: L4=8.00 exactly keeps S4 datum; L0=6.00 leaves a 2.00 um residual groove above the 4.00 bottom."
+    },
+    {
+      "end_heights_um": [
+        5.0,
+        7.0
+      ],
+      "end_teeth": [
+        20,
+        28
+      ],
+      "line_um": [
+        5,
+        5.5,
+        6,
+        6.5,
+        7
+      ],
+      "note": "Mid compromise L=[5,5.5,6,6.5,7]: meets neither formal wish (residual groove 1 um; datum cut by 1 um)."
+    }
+  ],
+  "artifact_kind": "slidefolio-rail-regrind-work-order",
+  "card": {
+    "code_colours": {
+      "datum": [
+        236,
+        161,
+        45
+      ],
+      "groove_bottom": [
+        184,
+        49,
+        57
+      ],
+      "hard_layer_bottom": [
+        32,
+        173,
+        205
+      ],
+      "original_top": [
+        221,
+        221,
+        221
+      ],
+      "workshop_steel_stamp": [
+        26,
+        30,
+        33
+      ]
+    },
+    "datum_mark": {
+      "height_um": 8,
+      "rgb": [
+        236,
+        161,
+        45
+      ],
+      "x": 92
+    },
+    "equal_spacing_px": 18,
+    "groove_mark": {
+      "height_um": 4,
+      "rgb": [
+        184,
+        49,
+        57
+      ],
+      "x": 20
+    },
+    "height_formula": "height_um = (64 - centre_row) / 4",
+    "height_px": 80,
+    "mark_rule": "Each mark is the centre cell of a 3-pixel horizontal run.",
+    "original_png": "rail_R180_2_original_100x80.png",
+    "original_png_sha256": "6fb120c02cec0a917a4db50521ebd08949dc3d3d4fb5f8dafe58b922d4079f22",
+    "row_zero": 64,
+    "stamp_cells": [
+      [
+        5,
+        68
+      ],
+      [
+        95,
+        68
+      ]
+    ],
+    "stamp_note": "Two workshop steel-stamp cells at (x,y)=(5,68),(95,68); row 68 maps to -1 um, far below the cut rows 40-48 and outside columns 12-84.",
+    "station_bottom_columns": [
+      16,
+      34,
+      52,
+      70,
+      88
+    ],
+    "station_count": 5,
+    "station_top_columns": [
+      12,
+      30,
+      48,
+      66,
+      84
+    ],
+    "um_per_row": 0.25,
+    "width_px": 100
+  },
+  "chosen_line": {
+    "end_delta_teeth": 8,
+    "end_delta_um": 2,
+    "first_setting": {
+      "height_um": 4,
+      "station": 0,
+      "tooth_index": 16,
+      "tooth_um": 0.25,
+      "x": 12
+    },
+    "hard_constraints_pass": true,
+    "last_setting": {
+      "height_um": 6,
+      "station": 4,
+      "tooth_index": 24,
+      "tooth_um": 0.25,
+      "x": 84
+    },
+    "line_formula_in_pixels_x": "L_um(x) = 4 + (x - 12) / 36 for 12 <= x <= 84",
+    "order_id": "R180-2-G1",
+    "policy": "Groove-clearing primary (the old scratch is the finish defect to remove); among all lines that clear the groove, take the pointwise-highest line: L0 exactly at the measured groove bottom and the full permitted +2 um rise.",
+    "slope_um_per_station": 0.5,
+    "station_cutter_heights_um": [
+      4,
+      4.5,
+      5,
+      5.5,
+      6
+    ],
+    "station_cutter_rows": [
+      48,
+      46,
+      44,
+      42,
+      40
+    ]
+  },
+  "commitments": {
+    "promised": [
+      {
+        "detail": "Every station line is <= original top and >= hard-layer bottom.",
+        "item": "all_station_hard_constraints",
+        "status": "met"
+      },
+      {
+        "actual_L0_um": 4,
+        "criterion": "L0 <= 4.00 um",
+        "detail": "First end set exactly on the measured groove bottom (red mark (20,48), 4.00 um); the 6.00 um old groove depth is ground away.",
+        "item": "clear_first_station_old_groove",
+        "status": "met_at_boundary"
+      }
+    ],
+    "waived": [
+      {
+        "actual_L4_um": 6,
+        "criterion": "L4 >= 8.00 um",
+        "datum_mark_height_um": 8.0,
+        "detail": "The last end is 6.00 um, 2.00 um below the orange datum at (92,32); the datum lies inside the 4.00 um removed layer (T4=10 -> L4=6) and is cut away this pass.",
+        "item": "keep_last_station_original_datum",
+        "shortfall_um": 2,
+        "status": "not_met_sacrificed"
+      }
+    ]
+  },
+  "feasibility": {
+    "base_feasible_end_pairs": 261,
+    "both_wishes_pairs": 0,
+    "both_wishes_possible": false,
+    "conflict_proof": "Groove needs L0<=4.00; datum needs L4>=8.00; minimum required rise 4 um exceeds the straight-edge cap 2 um. The two wishes cannot be kept together.",
+    "datum_keeping_pairs": 25,
+    "evidence_sufficiency": "All five stations carry exact-colour top and floor marks; groove, datum and both stamp cells are present and read back exactly; evidence is sufficient for every witness station.",
+    "groove_clearing_pairs": 16
+  },
+  "issued_via": "SlideFolio Rail finish ledger / Save finding",
+  "order_id": "R180-2-G1",
+  "rail_ref": "manual-slide hand rail R-180-2 (old guide rail)",
+  "readback": {
+    "bottom": [
+      {
+        "centre_row": 52,
+        "centre_x": 16,
+        "height_fraction": "3",
+        "height_um": 3,
+        "label": "hard floor S0",
+        "rgb": [
+          32,
+          173,
+          205
+        ],
+        "run_length": 3
+      },
+      {
+        "centre_row": 49,
+        "centre_x": 34,
+        "height_fraction": "15/4",
+        "height_um": 3.75,
+        "label": "hard floor S1",
+        "rgb": [
+          32,
+          173,
+          205
+        ],
+        "run_length": 3
+      },
+      {
+        "centre_row": 47,
+        "centre_x": 52,
+        "height_fraction": "17/4",
+        "height_um": 4.25,
+        "label": "hard floor S2",
+        "rgb": [
+          32,
+          173,
+          205
+        ],
+        "run_length": 3
+      },
+      {
+        "centre_row": 48,
+        "centre_x": 70,
+        "height_fraction": "4",
+        "height_um": 4,
+        "label": "hard floor S3",
+        "rgb": [
+          32,
+          173,
+          205
+        ],
+        "run_length": 3
+      },
+      {
+        "centre_row": 52,
+        "centre_x": 88,
+        "height_fraction": "3",
+        "height_um": 3,
+        "label": "hard floor S4",
+        "rgb": [
+          32,
+          173,
+          205
+        ],
+        "run_length": 3
+      }
+    ],
+    "datum": {
+      "centre_row": 32,
+      "centre_x": 92,
+      "height_fraction": "8",
+      "height_um": 8,
+      "label": "datum S4",
+      "rgb": [
+        236,
+        161,
+        45
+      ],
+      "run_length": 3
+    },
+    "groove": {
+      "centre_row": 48,
+      "centre_x": 20,
+      "height_fraction": "4",
+      "height_um": 4,
+      "label": "groove bottom S0",
+      "rgb": [
+        184,
+        49,
+        57
+      ],
+      "run_length": 3
+    },
+    "stamps": [
+      {
+        "height_um": -1,
+        "rgb": [
+          26,
+          30,
+          33
+        ],
+        "x": 5,
+        "y": 68
+      },
+      {
+        "height_um": -1,
+        "rgb": [
+          26,
+          30,
+          33
+        ],
+        "x": 95,
+        "y": 68
+      }
+    ],
+    "top": [
+      {
+        "centre_row": 24,
+        "centre_x": 12,
+        "height_fraction": "10",
+        "height_um": 10,
+        "label": "top S0",
+        "rgb": [
+          221,
+          221,
+          221
+        ],
+        "run_length": 3
+      },
+      {
+        "centre_row": 28,
+        "centre_x": 30,
+        "height_fraction": "9",
+        "height_um": 9,
+        "label": "top S1",
+        "rgb": [
+          221,
+          221,
+          221
+        ],
+        "run_length": 3
+      },
+      {
+        "centre_row": 32,
+        "centre_x": 48,
+        "height_fraction": "8",
+        "height_um": 8,
+        "label": "top S2",
+        "rgb": [
+          221,
+          221,
+          221
+        ],
+        "run_length": 3
+      },
+      {
+        "centre_row": 24,
+        "centre_x": 66,
+        "height_fraction": "10",
+        "height_um": 10,
+        "label": "top S3",
+        "rgb": [
+          221,
+          221,
+          221
+        ],
+        "run_length": 3
+      },
+      {
+        "centre_row": 24,
+        "centre_x": 84,
+        "height_fraction": "10",
+        "height_um": 10,
+        "label": "top S4",
+        "rgb": [
+          221,
+          221,
+          221
+        ],
+        "run_length": 3
+      }
+    ]
+  },
+  "repeat_verification_contract": {
+    "common_line_check": "all station readings must be explainable by one straight line",
+    "end_tooth_rule": "actual first/last cut heights must lie on the 0.25 um tooth grid",
+    "height_tolerance_um": 0.1,
+    "missing_image_policy": "missing readings stay null (缺像留缺)",
+    "new_evidence": "same-grid retained sample ruler re-photo + its support cover",
+    "read_columns": [
+      "x=12 (original top column S0)",
+      "x=30 (original top column S1)",
+      "x=48 (original top column S2)",
+      "x=66 (original top column S3)",
+      "x=84 (original top column S4)"
+    ],
+    "read_target": "bright cut-surface marks along the original top columns",
+    "reject_conditions": [
+      "stamp identity mismatch",
+      "no single common cutter line",
+      "no remaining legal line can fulfil the promise"
+    ],
+    "rework_rule": "a different legal line may be accepted if stamps + photo prove the same rail, the true shared line respects the hard layer, and the original order's promised item (groove clearing) still holds",
+    "select_original_order": "R180-2-G1 saved finding",
+    "stamp_identity_check": "read stamp cells at (5,68),(95,68) and compare with the saved original; mismatched stamps => reject as another rail",
+    "tool": "SlideFolio Rail finish repeat"
+  },
+  "rules": {
+    "cutter_must_not_exceed_top": true,
+    "cutter_must_not_go_below_hard_floor": true,
+    "datum_keep_criterion": "L4 >= original datum 8.00 um",
+    "groove_clear_criterion": "L0 <= measured groove bottom 4.00 um",
+    "max_abs_end_difference_um": 2.0,
+    "tooth_um": 0.25
+  },
+  "single_operative_line": true,
+  "station_table": [
+    {
+      "above_hard_floor": true,
+      "bottom_code_rgb": [
+        32,
+        173,
+        205
+      ],
+      "cut_depth_um": 6,
+      "cutter_height_um": 4,
+      "cutter_predicted_center_row": 48,
+      "floor_margin_um": 1,
+      "hard_floor_center_row": 52,
+      "hard_floor_height_um": 3,
+      "original_top_center_row": 24,
+      "original_top_height_um": 10,
+      "station": 0,
+      "top_code_rgb": [
+        221,
+        221,
+        221
+      ],
+      "top_margin_um": 6,
+      "within_top": true,
+      "x_bottom_column": 16,
+      "x_top_column": 12
+    },
+    {
+      "above_hard_floor": true,
+      "bottom_code_rgb": [
+        32,
+        173,
+        205
+      ],
+      "cut_depth_um": 4.5,
+      "cutter_height_um": 4.5,
+      "cutter_predicted_center_row": 46,
+      "floor_margin_um": 0.75,
+      "hard_floor_center_row": 49,
+      "hard_floor_height_um": 3.75,
+      "original_top_center_row": 28,
+      "original_top_height_um": 9,
+      "station": 1,
+      "top_code_rgb": [
+        221,
+        221,
+        221
+      ],
+      "top_margin_um": 4.5,
+      "within_top": true,
+      "x_bottom_column": 34,
+      "x_top_column": 30
+    },
+    {
+      "above_hard_floor": true,
+      "bottom_code_rgb": [
+        32,
+        173,
+        205
+      ],
+      "cut_depth_um": 3,
+      "cutter_height_um": 5,
+      "cutter_predicted_center_row": 44,
+      "floor_margin_um": 0.75,
+      "hard_floor_center_row": 47,
+      "hard_floor_height_um": 4.25,
+      "original_top_center_row": 32,
+      "original_top_height_um": 8,
+      "station": 2,
+      "top_code_rgb": [
+        221,
+        221,
+        221
+      ],
+      "top_margin_um": 3,
+      "within_top": true,
+      "x_bottom_column": 52,
+      "x_top_column": 48
+    },
+    {
+      "above_hard_floor": true,
+      "bottom_code_rgb": [
+        32,
+        173,
+        205
+      ],
+      "cut_depth_um": 4.5,
+      "cutter_height_um": 5.5,
+      "cutter_predicted_center_row": 42,
+      "floor_margin_um": 1.5,
+      "hard_floor_center_row": 48,
+      "hard_floor_height_um": 4,
+      "original_top_center_row": 24,
+      "original_top_height_um": 10,
+      "station": 3,
+      "top_code_rgb": [
+        221,
+        221,
+        221
+      ],
+      "top_margin_um": 4.5,
+      "within_top": true,
+      "x_bottom_column": 70,
+      "x_top_column": 66
+    },
+    {
+      "above_hard_floor": true,
+      "bottom_code_rgb": [
+        32,
+        173,
+        205
+      ],
+      "cut_depth_um": 4,
+      "cutter_height_um": 6,
+      "cutter_predicted_center_row": 40,
+      "floor_margin_um": 3,
+      "hard_floor_center_row": 52,
+      "hard_floor_height_um": 3,
+      "original_top_center_row": 24,
+      "original_top_height_um": 10,
+      "station": 4,
+      "top_code_rgb": [
+        221,
+        221,
+        221
+      ],
+      "top_margin_um": 4,
+      "within_top": true,
+      "x_bottom_column": 88,
+      "x_top_column": 84
+    }
+  ],
+  "task_id": "gsb_solo_180_2",
+  "what_is_cut": {
+    "cut_depth_per_station_um": [
+      6,
+      4.5,
+      3,
+      4.5,
+      4
+    ],
+    "datum_at_S4": "original 8.00 um datum removed with the 10.00->6.00 cut",
+    "groove_at_S0": "old groove (top 10.00 to bottom 4.00) fully removed to its bottom",
+    "total_cut_sum_um": 22
+  },
+  "what_is_preserved": [
+    "Hard layer at all five witness stations: cutter stays at/above every hard-layer bottom bound (minimum floor margin 0.75 um at S2).",
+    "Workshop steel stamps at (5,68) and (95,68): row 68 (height -1 um) and columns outside the 12-84 cutter segment; untouched identity evidence retained in the original photo and the saved finding.",
+    "All rail material below the cutter line down to the hard-layer bounds; no cross-station segments are issued here (other segments already checked separately)."
+  ],
+  "workers_instruction": "Cut only the line in this order sheet; one straight-edge pass; set first/last on 0.25 um teeth; do not re-adjust per station."
+}
