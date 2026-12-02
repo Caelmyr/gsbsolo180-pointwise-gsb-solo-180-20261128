@@ -1,7 +1,11 @@
 "use strict";
 
 const element = id => document.getElementById(id);
-const state = { workspaces: [], captures: [], survey: null, current: null, spots: [], tools: {}, points: [], pixel: null, results: [], active: null, tab: "measure", batch: null };
+const state = { workspaces: [], captures: [], survey: null, current: null, spots: [], tools: {}, points: [], pixel: null, results: [], active: null, tab: "measure", batch: null,
+  thermal: { station: 0, armed: null, ledgerClicks: [], stationCaptures: {}, paperArmed: null, paperClicks: [] } };
+const THERMAL_TEMPS = ["20", "40", "60"];
+const THERMAL_ROLE_LABELS = { zero: "Zero mark", offset: "Slide offset", extension: "Extension mark" };
+const THERMAL_COLOURS = ["#3e75b8", "#4d9a51", "#b8522f"];
 const labels = {
   minimum_cover:"Required coverage", min_coverage:"Required scale support",
   minimum_support:"Required image support", blue_trace_threshold:"Blue trace-cue threshold",
@@ -17,6 +21,15 @@ const labels = {
   footprint_px:"Search footprint (px)", minimum_pixels:"Minimum pixels", reference_area_mm2:"Known area (mm²)",
   magenta_floor:"Copper tone colour cue", cyan_floor:"Cyan contrast", threshold_margin:"Cue ambiguity",
   minimum_clearance_mm:"Minimum image margin (mm)", maximum_blue_trace_cue:"Maximum blue trace cue",
+  column_scale_mm:"Ruler scale (mm per original column)",
+  common_line_tolerance_mm:"Common-line residual tolerance (mm)",
+  end_error_limit_mm:"End axis-use error limit (mm)",
+  stop_extension_limit_mm:"40°C stop extension limit (mm)",
+  colour_tolerance:"Mark colour distance tolerance",
+  seat_match_tolerance_mm:"Same-seat match tolerance (mm)",
+  stop_tolerance_mm:"Stop measurement tolerance (mm)",
+  paper_zero_column:"Paper zero column",
+  paper_row_20:"Paper witness row · 20°C", paper_row_40:"Paper witness row · 40°C", paper_row_60:"Paper witness row · 60°C",
 };
 const palettes = {
   relief:"linear-gradient(90deg,#1a2632,#315856,#769071,#d2bd83,#fcf0ca)",
@@ -150,6 +163,13 @@ async function selectCapture(item) {
   element("empty-view").hidden = true;
   element("figure").hidden = false;
   updateFields();
+  if (operation() === "thermal-ledger") {
+    const match = String(item.measurement.name || "").match(/(20|40|60)\s*(?:°|oC|C)?/i);
+    if (match) state.thermal.station = {20:0, 40:1, 60:2}[Number(match[1])] ?? state.thermal.station;
+    state.thermal.armed = null;
+    renderThermalPanel();
+    drawOverlay();
+  }
   showTab("measure");
   await Promise.all([paintView(), listSpots()]);
   remember();
@@ -194,6 +214,7 @@ function drawOverlay() {
   canvas.height = active.height;
   const context = canvas.getContext("2d");
   context.clearRect(0, 0, canvas.width, canvas.height);
+  drawThermalOverlay(context, canvas);
   if (!state.points.length) return;
   const coords = state.points;
   context.strokeStyle = "#ecf4c2";
@@ -214,6 +235,156 @@ function drawOverlay() {
     context.fill();
   }
 }
+function thermalMarker(context, x, y, colour, label, canvas) {
+  const radius = Math.max(3, canvas.width / 110);
+  context.strokeStyle = colour;
+  context.lineWidth = Math.max(1.5, canvas.width / 420);
+  context.beginPath();
+  context.arc(x, y, radius, 0, 2 * Math.PI);
+  context.stroke();
+  context.fillStyle = colour;
+  context.beginPath();
+  context.arc(x, y, Math.max(1.5, radius / 3), 0, 2 * Math.PI);
+  context.fill();
+  if (label) {
+    context.font = `${Math.max(9, canvas.width / 46)}px sans-serif`;
+    context.fillText(label, x + radius + 2, y - radius - 2);
+  }
+}
+function drawThermalOverlay(context, canvas) {
+  const drawing = op()?.drawing;
+  if (drawing === "thermal-ledger") {
+    for (const click of state.thermal.ledgerClicks) {
+      if (click.station !== state.thermal.station) continue;
+      const colour = click.role === "zero" ? "#e8c45c" : THERMAL_COLOURS[click.station];
+      thermalMarker(context, click.x, click.y, colour,
+        `${THERMAL_TEMPS[click.station]}° ${click.role === "zero" ? "ZERO" : "OFFSET"}`, canvas);
+    }
+    const armed = state.thermal.armed;
+    if (armed) {
+      const rec = state.thermal.ledgerClicks.find(c => c.station === armed.station && c.role === armed.role);
+      if (rec) thermalMarker(context, rec.x, rec.y, "#ffffff", "armed", canvas);
+    }
+  } else if (drawing === "thermal-paper") {
+    for (const click of state.thermal.paperClicks) {
+      thermalMarker(context, click.x, click.y, THERMAL_COLOURS[click.u],
+        `${THERMAL_TEMPS[click.u]}° extension`, canvas);
+    }
+  }
+}
+function renderThermalPanel() {
+  const panel = element("thermal-panel");
+  const opId = operation();
+  if (opId !== "thermal-ledger" && opId !== "thermal-repeat") {
+    panel.hidden = true;
+    panel.replaceChildren();
+    return;
+  }
+  panel.hidden = false;
+  panel.replaceChildren();
+  if (opId === "thermal-ledger") {
+    panel.append(make("p", "Click the six centres on the original pages: arm a row/role button, then click the mark in the viewer. Switch temperature pages with the capture rail; the station selector follows the page name.", "thermal-hint"));
+    const station = make("select");
+    [0,1,2].forEach(u => station.append(option(String(u), `${THERMAL_TEMPS[u]} °C (u=${u})`)));
+    station.value = String(state.thermal.station);
+    station.addEventListener("change", () => {
+      state.thermal.station = Number(station.value);
+      state.thermal.armed = null;
+      renderThermalPanel();
+      drawOverlay();
+    });
+    const stationLabel = make("label", "Current page station");
+    stationLabel.append(station);
+    panel.append(stationLabel);
+    const seatRow = make("div", undefined, "thermal-seat-inputs");
+    const cLabel = make("label", "Adopted cold seat c (mm, 0–3)");
+    const cInput = make("input");
+    cInput.type = "number"; cInput.step = "any"; cInput.min = "0"; cInput.max = "3";
+    cInput.id = "thermal-c"; cInput.placeholder = "empty = rule suggestion";
+    cLabel.append(cInput);
+    const qLabel = make("label", "Per-step increment q (mm, 0–3)");
+    const qInput = make("input");
+    qInput.type = "number"; qInput.step = "any"; qInput.min = "0"; qInput.max = "3";
+    qInput.id = "thermal-q"; qInput.placeholder = "empty = rule suggestion";
+    qLabel.append(qInput);
+    seatRow.append(cLabel, qLabel);
+    panel.append(seatRow);
+    panel.append(make("p", "The seat must also satisfy c+q ≤ 3.6 mm at the 40 °C stop. Enter the engineer's adopted pair; leave blank for the Pareto rule suggestion.", "thermal-hint"));
+    const grid = make("div", undefined, "thermal-mark-grid");
+    for (const u of [0,1,2]) {
+      for (const role of ["zero","offset"]) {
+        const button = make("button", undefined, "thermal-arm");
+        button.type = "button";
+        const rec = state.thermal.ledgerClicks.find(c => c.station === u && c.role === role);
+        const armed = state.thermal.armed && state.thermal.armed.station === u && state.thermal.armed.role === role;
+        if (armed) button.classList.add("armed");
+        button.append(make("span", `${THERMAL_TEMPS[u]}° · ${THERMAL_ROLE_LABELS[role]}`));
+        button.append(make("small", rec ? `✓ ${rec.x}, ${rec.y}` : armed ? "click the image…" : "not set"));
+        button.addEventListener("click", () => {
+          state.thermal.armed = { station: u, role };
+          state.thermal.station = u;
+          renderThermalPanel();
+          drawOverlay();
+          notice(`Armed ${THERMAL_TEMPS[u]}° ${THERMAL_ROLE_LABELS[role]}: click the mark centre on this original page.`);
+        });
+        grid.append(button);
+      }
+    }
+    panel.append(grid);
+    const clear = make("button", "Clear six thermal clicks", "thermal-clear");
+    clear.type = "button";
+    clear.addEventListener("click", () => {
+      state.thermal.ledgerClicks = [];
+      state.thermal.stationCaptures = {};
+      state.thermal.armed = null;
+      renderThermalPanel();
+      drawOverlay();
+      notice("Thermal mark clicks cleared.");
+    });
+    panel.append(clear);
+  } else {
+    panel.append(make("p", "The work-card paper spec is built in: witness rows 16/33/50, zero column 30 RGB (185,160,58), extension RGBs blue/green/rust and the two body marks at (12,62)/(132,62). Select the saved thermal card above, then optionally arm and click the three real extension centres; otherwise the backend reads them by colour and row.", "thermal-hint"));
+    const retuneRow = make("div", undefined, "thermal-seat-inputs");
+    const rcLabel = make("label", "Re-tuned c (mm, optional)");
+    const rcInput = make("input");
+    rcInput.type = "number"; rcInput.step = "any"; rcInput.min = "0"; rcInput.max = "3";
+    rcInput.id = "thermal-c"; rcInput.placeholder = "empty = saved card";
+    rcLabel.append(rcInput);
+    const rqLabel = make("label", "Re-tuned q (mm, optional)");
+    const rqInput = make("input");
+    rqInput.type = "number"; rqInput.step = "any"; rqInput.min = "0"; rqInput.max = "3";
+    rqInput.id = "thermal-q"; rqInput.placeholder = "empty = saved card";
+    rqLabel.append(rqInput);
+    retuneRow.append(rcLabel, rqLabel);
+    panel.append(retuneRow);
+    const grid = make("div", undefined, "thermal-mark-grid");
+    for (const u of [0,1,2]) {
+      const button = make("button", undefined, "thermal-arm");
+      button.type = "button";
+      const rec = state.thermal.paperClicks.find(c => c.u === u);
+      const armed = state.thermal.paperArmed === u;
+      if (armed) button.classList.add("armed");
+      button.append(make("span", `${THERMAL_TEMPS[u]}° extension (row ${[16,33,50][u]})`));
+      button.append(make("small", rec ? `✓ ${rec.x}, ${rec.y}` : armed ? "click the coloured stamp…" : "auto by RGB"));
+      button.addEventListener("click", () => {
+        state.thermal.paperArmed = u;
+        renderThermalPanel();
+        notice(`Armed ${THERMAL_TEMPS[u]}° extension: click the real coloured stamp centre on the print paper.`);
+      });
+      grid.append(button);
+    }
+    panel.append(grid);
+    const clear = make("button", "Clear extension clicks (use colour auto-read)", "thermal-clear");
+    clear.type = "button";
+    clear.addEventListener("click", () => {
+      state.thermal.paperClicks = [];
+      state.thermal.paperArmed = null;
+      renderThermalPanel();
+      drawOverlay();
+    });
+    panel.append(clear);
+  }
+}
 function pointer(event) {
   const bounds = element("overlay").getBoundingClientRect();
   const item = state.current;
@@ -227,6 +398,44 @@ async function pick(event) {
   const mark = pointer(event);
   if (!mark || !item) return;
   state.pixel = mark;
+  const drawing = op()?.drawing;
+  if (drawing === "thermal-ledger") {
+    const armed = state.thermal.armed;
+    if (!armed) {
+      notice("Arm one of the six thermal mark buttons (20/40/60 zero or offset) before clicking.", true);
+      await readNativePoint(item, mark);
+      return;
+    }
+    const record = { station: armed.station, role: armed.role, x: mark[0], y: mark[1] };
+    state.thermal.stationCaptures[record.station] = item.id;
+    state.thermal.ledgerClicks = state.thermal.ledgerClicks
+      .filter(c => !(c.station === record.station && c.role === record.role))
+      .concat(record)
+      .sort((a, b) => a.station - b.station || (a.role === "zero" ? -1 : 1));
+    state.thermal.armed = null;
+    drawOverlay();
+    renderThermalPanel();
+    const observed = await readNativePoint(item, mark);
+    notice(`${THERMAL_TEMPS[record.station]}° ${THERMAL_ROLE_LABELS[record.role]} centre recorded at ${mark.join(", ")}${observed?.centre_rgb ? " · RGB " + observed.centre_rgb.join("/") : ""}.`);
+    return;
+  }
+  if (drawing === "thermal-paper") {
+    const u = state.thermal.paperArmed;
+    if (u === null || u === undefined) {
+      notice("Arm a temperature extension button (or leave it unarmed for the built-in colour read).", true);
+      await readNativePoint(item, mark);
+      return;
+    }
+    state.thermal.paperClicks = state.thermal.paperClicks.filter(c => c.u !== u)
+      .concat({ u, x: mark[0], y: mark[1] })
+      .sort((a, b) => a.u - b.u);
+    state.thermal.paperArmed = null;
+    drawOverlay();
+    renderThermalPanel();
+    const observed = await readNativePoint(item, mark);
+    notice(`${THERMAL_TEMPS[u]}° extension centre clicked at ${mark.join(", ")}${observed?.centre_rgb ? " · RGB " + observed.centre_rgb.join("/") : ""}.`);
+    return;
+  }
   if (op().drawing !== "none") {
     if ((op().drawing === "pair" && state.points.length === 2) || op().drawing === "point") state.points = [];
     if (state.points.length < 24) state.points.push(mark);
@@ -238,9 +447,10 @@ async function pick(event) {
 }
 async function readNativePoint(item,mark) {
   const observed = await fetchJSON(capURL(item.id,"read") + "?" + settings({x:mark[0],y:mark[1]}));
-  if (state.current?.id !== item.id || state.pixel !== mark) return;
+  if (state.current?.id !== item.id || state.pixel !== mark) return observed;
   element("point-reading").textContent = "Pixel " + mark.join(", ") + " · " + (observed.centre_rgb === null ? "Unmeasured" : "RGB " + observed.centre_rgb.join(" / "));
   element("save-spot").disabled = !observed.valid;
+  return observed;
 }
 async function listSpots() {
   const item = state.current;
@@ -290,6 +500,8 @@ function updateFields() {
     "slide-section":"Mark the limits of one original slide witness row.",
     "rail-ledger":"Mark the two corners of an original rail finish patch.",
     "rail-repeat":"Choose a saved rail finish patch or mark another fixed area.",
+    "thermal-ledger":"Select the three 20/40/60 °C originals, then arm and click each row's zero and offset centre in the thermal panel. Save the card with the common line and adopted seat.",
+    "thermal-repeat":"Choose the saved thermal compensation card and the independent same-grid print paper; click the three real extension stamps (or use the work-card colour read).",
   }[operation()] || instructions[tool.drawing];
   element("parameter-fields").replaceChildren(...Object.entries(tool.defaults).map(([field, value]) => configureField(field,value)));
   element("advanced").value = "";
@@ -309,7 +521,9 @@ function updateFields() {
   configureControlPatches(state.current?.measurement.synthetic && examples[operation()]);
   const others = state.captures.filter(item => item.id !== state.current?.id);
   const extra = element("other-captures");
-  if (tool.maximum === 2 && !savedInput[operation()]?.pairOriginal) {
+  if (operation() === "thermal-ledger") {
+    extra.replaceChildren(make("p", "The three 20/40/60 °C station pages are recorded automatically as you click each row's two centres in the thermal panel; switch pages with the capture rail."));
+  } else if (tool.maximum === 2 && !savedInput[operation()]?.pairOriginal) {
     const choice = make("select");
     choice.id = "secondary";
     choice.append(option("","Choose a capture"), ...others.map(x => option(x.id,x.measurement.name)));
@@ -334,6 +548,7 @@ function updateFields() {
   element("preview").disabled = !state.current;
   element("save").disabled = !state.current;
   element("analysis-result").hidden = true;
+  renderThermalPanel();
 }
 function configureControlPatches(example) {
   const container = element("control-patches");
@@ -352,10 +567,21 @@ function configureControlPatches(example) {
 
 const savedInput = {
   "travel-repeat": {source:"travel-ledger", parameter:"travel_finding", label:"Saved travel witness",
+    placeholder:"Choose a saved travel witness",
     readout:guide => guide.bounds_xyxy.join(", ")},
-  "rail-repeat": {source:"rail-ledger", parameter:"rail_finding", label:"Saved rail finish",
-    readout:guide => guide.bounds_xyxy.join(", ")},
+  "rail-repeat": {source:"rail-ledger", sources:["rail-ledger","thermal-ledger"], parameter:"rail_finding",
+    label:"Saved rail finish / thermal card", placeholder:"Use the current outline or choose a saved card",
+    readout:guide => guide.kind === "thermal-ledger-v1"
+      ? `thermal seat c=${guide.seat.c_mm}, q=${guide.seat.q_mm} · ${guide.column_scale_mm} mm/col`
+      : guide.bounds_xyxy.join(", ")},
+  "thermal-repeat": {source:"thermal-ledger", sources:["thermal-ledger"], parameter:"thermal_finding",
+    label:"Saved thermal compensation card", placeholder:"Choose the saved 20/40/60 card",
+    readout:guide => `line ${guide.common_line.a}+${guide.common_line.b}u · seat c=${guide.seat.c_mm}, q=${guide.seat.q_mm}`},
 };
+
+function savedSources(config) {
+  return config.sources || [config.source];
+}
 
 function updateSavedOriginalField() {
   const config = savedInput[operation()];
@@ -365,8 +591,9 @@ function updateSavedOriginalField() {
   element("saved-original-label").textContent = config.label;
   const select = element("saved-original");
   const previous = select.value;
-  const available = state.results.filter(item => item.operation === config.source && item.report.guidance);
-  select.replaceChildren(option("", config.pairOriginal ? "Choose a saved travel witness" : "Use the current outline"), ...available.map(item =>
+  const sources = savedSources(config);
+  const available = state.results.filter(item => sources.includes(item.operation) && item.report.guidance);
+  select.replaceChildren(option("", config.placeholder || "Use the current outline"), ...available.map(item =>
     option(item.id, item.report.captures[0].name + " · " + config.readout(item.report.guidance))
   ));
   if (available.some(item => item.id === previous)) select.value = previous;
@@ -376,11 +603,23 @@ function useSavedOriginal(params) {
   const config = savedInput[operation()];
   const id = element("saved-original").value;
   if (!config || !id) return;
-  const item = state.results.find(result => result.id === id && result.operation === config.source);
+  const sources = savedSources(config);
+  const item = state.results.find(result => result.id === id && sources.includes(result.operation));
   const source = state.captures.find(capture => capture.id === item?.captures[0]);
   const guide = item?.report.guidance;
   const current = state.current;
-  if (!source || !guide || guide.grid[0] !== current.height || guide.grid[1] !== current.width
+  if (!source || !guide || !current) throw new Error("Choose a saved result with its original card.");
+  if (guide.kind === "thermal-ledger-v1") {
+    if (guide.orientation !== current.measurement.orientation) {
+      throw new Error("The repeat print must use the same camera orientation as the saved thermal card.");
+    }
+    if (Math.abs(guide.camera_mm_per_pixel / current.measurement.mm_per_pixel - 1) > .005) {
+      throw new Error("The repeat print must share the card's detector sampling grid (mm per pixel).");
+    }
+    params[config.parameter] = guide;
+    return item.captures[0];
+  }
+  if (guide.grid[0] !== current.height || guide.grid[1] !== current.width
       || Math.abs(source.measurement.mm_per_pixel/current.measurement.mm_per_pixel-1) > .005
       || source.measurement.orientation !== current.measurement.orientation) {
     throw new Error("Choose a repeat on the same detector grid, pixel spacing and orientation.");
@@ -407,13 +646,36 @@ function inputForMeasurement(save) {
     if (!advanced || typeof advanced !== "object" || Array.isArray(advanced)) throw new Error("Advanced parameters must be a JSON object.");
     Object.assign(params, advanced);
   }
-  if (state.points.length) {
+  if (operation() === "thermal-ledger") {
+    if (state.thermal.ledgerClicks.length !== 6) {
+      throw new Error("Collect all six centres (zero + offset for 20, 40 and 60 °C) with the thermal panel, or supply station specs in Advanced JSON.");
+    }
+    const stationIds = [0,1,2].map(u => state.thermal.stationCaptures[u]);
+    if (stationIds.some(id => !id) || new Set(stationIds).size !== 3) {
+      throw new Error("Click the marks on all three distinct 20/40/60 °C original pages so each station's capture is recorded.");
+    }
+    captures.length = 0;
+    captures.push(...stationIds);
+    params.thermal_clicks = state.thermal.ledgerClicks.map(c => ({station:c.station, role:c.role, x:c.x, y:c.y}));
+  }
+  if (operation() === "thermal-repeat" && state.thermal.paperClicks.length) {
+    params.extension_clicks = state.thermal.paperClicks.map(c => ({u:c.u, x:c.x, y:c.y}));
+  }
+  const thermalCInput = document.getElementById("thermal-c");
+  const thermalQInput = document.getElementById("thermal-q");
+  if (thermalCInput && thermalQInput && thermalCInput.value.trim() !== "" && thermalQInput.value.trim() !== "") {
+    params.c = Number(thermalCInput.value);
+    params.q = Number(thermalQInput.value);
+  }
+  const railThermalBridge = operation() === "rail-repeat"
+    && state.results.find(r => r.id === element("saved-original")?.value)?.report.guidance?.kind === "thermal-ledger-v1";
+  if (state.points.length && !railThermalBridge) {
     if (tool.drawing === "pair" && state.points.length !== 2) throw new Error("Mark two locations on the image.");
     if (tool.drawing === "line" && state.points.length < 2) throw new Error("Mark at least two profile points.");
     if (tool.drawing === "polygon" && state.points.length < 3) throw new Error("Mark at least three polygon vertices.");
     if (tool.drawing === "pair") params.markers = state.points;
     else if (tool.drawing === "point") [params.x,params.y] = state.points[0];
-    else if (tool.drawing !== "none") params.points = state.points;
+    else if (tool.drawing !== "none" && tool.drawing !== "thermal-ledger" && tool.drawing !== "thermal-paper") params.points = state.points;
   }
   if (savedInput[operation()]) {
     const original = useSavedOriginal(params);
@@ -608,7 +870,12 @@ on("overlay","pointermove",ev => {
 });
 on("overlay","click",ev => pick(ev).catch(err));
 on("capture-image","load",drawOverlay);
-on("operation","change",() => {resetMarks(); updateFields();});
+on("operation","change",() => {
+  state.thermal.armed = null;
+  state.thermal.paperArmed = null;
+  resetMarks();
+  updateFields();
+});
 on("survey-select","change",ev => {if (ev.target.value) loadSurvey(ev.target.value).catch(err);});
 on("view-style","change",() => paintView().catch(err));
 on("palette","change",() => paintView().catch(err));
@@ -621,6 +888,14 @@ click("open-demo",async () => {
   await listSurveys();
   await loadSurvey(survey.id);
   notice("Demo strip ready.");
+});
+click("open-thermal",async () => {
+  notice("Preparing the thermal bench set…");
+  const survey = await fetchJSON("/api/workspaces/thermal-demo",json({}));
+  await listSurveys();
+  element("operation").value = "thermal-ledger";
+  await loadSurvey(survey.id);
+  notice("Thermal bench set ready: three 20/40/60 °C originals and one same-body cycle print.");
 });
 click("new-survey",() => element("survey-dialog").showModal());
 click("upload-capture",() => element("upload-dialog").showModal());

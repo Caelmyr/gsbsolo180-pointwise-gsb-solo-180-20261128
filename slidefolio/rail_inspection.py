@@ -46,6 +46,11 @@ def finish_ledger(frame,params):
 
 def finish_repeat(frame,params):
     guide=params.get("rail_finding")
+    if isinstance(guide,dict) and guide.get("kind")=="thermal-ledger-v1":
+        # The Rail finish repeat selector also reopens a saved thermal seat card
+        # and verifies one independent same-grid cycle print.
+        from .thermal import thermal_repeat
+        return thermal_repeat(frame,params,guide=guide)
     if guide is None:
         return finish_patch(frame,params,box_for(frame,params),"Rail finish repeat")
     if guide.get("grid")!=list(frame.shape) or guide.get("orientation")!=frame.metadata.orientation:

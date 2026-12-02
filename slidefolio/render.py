@@ -34,6 +34,8 @@ LAYERS = {
     "gaps": (213, 143, 235), "clipping": (222, 121, 97), "shade": (173, 124, 235),
     "edge": (250, 200, 111), "path": (154, 245, 151), "bare_substrate": (231, 212, 145),
     "ripple": (186, 217, 249), "unusual": (233, 158, 91), "glint": (253, 228, 164),
+    "zero_marks": (232, 196, 92), "offset_marks": (96, 170, 232),
+    "extension_marks": (120, 205, 130), "body_marks": (224, 120, 150),
 }
 
 

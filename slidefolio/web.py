@@ -11,6 +11,7 @@ from werkzeug.exceptions import RequestEntityTooLarge
 
 from .archive import create_exchange, public_check, verify_exchange
 from .demo import TRAINING_LABEL, TRAINING_SOURCE, survey_frames
+from .thermal_fixture import THERMAL_LABEL, THERMAL_SOURCE, thermal_frames
 from .export import capture_uploads, encoded_csv, fields_for, graphic, grid_csv
 from .frame import Scene, from_upload
 from .fieldreport import field_sheets
@@ -122,6 +123,15 @@ def create_app(data_root=None):
     @app.post("/api/workspaces/demo")
     def demo():
         workspace = store.create_demo(TRAINING_SOURCE, TRAINING_LABEL, "Synthetic hand slides and independent same-grid probe photos", survey_frames())
+        return jsonify(workspace)
+
+    @app.post("/api/workspaces/thermal-demo")
+    def thermal_demo():
+        workspace = store.create_demo(
+            THERMAL_SOURCE, THERMAL_LABEL,
+            "Thermal bench 20/40/60 C witnesses and one same-body cycle print",
+            thermal_frames(),
+        )
         return jsonify(workspace)
 
     @app.get("/api/workspaces/<workspace_id>")

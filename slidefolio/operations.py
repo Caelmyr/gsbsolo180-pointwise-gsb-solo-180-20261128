@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from . import colour, colour_change, cover, contours, inlets, lineaments, travel_witness, rail_inspection, mosaic, patch_grid, native_check, objects, optical_quality, quality, reflectance, registration, render, routes, scale, texture, transects
+from . import colour, colour_change, cover, contours, inlets, lineaments, travel_witness, rail_inspection, mosaic, patch_grid, native_check, objects, optical_quality, quality, reflectance, registration, render, routes, scale, texture, transects, thermal
 from .store import hash_data, json_text
 from .values import InputError, mapping, record_id, sequence
 
@@ -43,6 +43,17 @@ TOOLS = OrderedDict([
                                {"rail_light_floor":.48}, "selection", "linear light")),
     ("rail-repeat", Operation("Rail finish repeat", "Guide rail", 1, 1, "line", rail_inspection.finish_repeat,
                                {"rail_light_floor":.48}, "selection", "linear light")),
+    ("thermal-ledger", Operation("Thermal compensation ledger · 20/40/60", "Guide rail", 3, 3, "thermal-ledger",
+                                  thermal.thermal_ledger,
+                                  {"column_scale_mm":.1,"common_line_tolerance_mm":.1,
+                                   "end_error_limit_mm":.2,"stop_extension_limit_mm":3.6,
+                                   "colour_tolerance":42.0}, "selection", "mm")),
+    ("thermal-repeat", Operation("Thermal seat repeat · same print", "Guide rail", 1, 1, "thermal-paper",
+                                  thermal.thermal_repeat,
+                                  {"column_scale_mm":.1,"colour_tolerance":42.0,
+                                   "seat_match_tolerance_mm":.12,"stop_tolerance_mm":.05,
+                                   "paper_zero_column":30,"paper_row_20":16,"paper_row_40":33,"paper_row_60":50},
+                                  "selection", "mm")),
     ("rail-strips", Operation("Rail finish strips", "Guide rail", 1, 1, "line", rail_inspection.finish_strips,
                                {"strip_px":11,"rail_light_floor":.48}, "selection", "linear light")),
     ("rail-cells", Operation("Rail surface cells", "Guide rail", 1, 1, "polygon", rail_inspection.rail_cells,

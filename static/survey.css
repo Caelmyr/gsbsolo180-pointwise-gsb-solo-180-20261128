@@ -124,3 +124,15 @@ dialog label{display:block;margin:9px 0}
 #control-patches{margin:9px 0;display:grid;gap:7px}
 .control-patch-fields{display:grid;gap:5px;grid-template-columns:1fr;min-width:0}
 .control-patch-fields > :is(button,select,input){width:100%}
+
+.thermal-panel{margin:9px 0;padding:9px;border:1px solid var(--line);border-radius:4px;background:#f2f5f1;display:grid;gap:7px}
+.thermal-hint{font-size:11px;line-height:1.45;color:var(--soft)}
+.thermal-mark-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.thermal-arm{display:grid;gap:2px;text-align:left;padding:6px 7px;font-size:11px;background:var(--paper);line-height:1.25}
+.thermal-arm small{color:var(--soft);font-size:10px;font-variant-numeric:tabular-nums}
+.thermal-arm.armed{border-color:#b08a3e;background:#f6ecd2;box-shadow:inset 0 0 0 1px #d3ba82}
+.thermal-panel select{font-size:12px;padding:6px}
+.thermal-panel .thermal-clear{font-size:11px;padding:6px}
+.thermal-seat-inputs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.thermal-seat-inputs label{font-size:11px}
+.thermal-seat-inputs input{padding:6px;font-size:12px}
